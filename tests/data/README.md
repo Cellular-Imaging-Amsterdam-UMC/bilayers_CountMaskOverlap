@@ -16,8 +16,14 @@ expected output comes from a reference run of the original workflow image.
     --aggregate_mask_suffix _A --column_name_counts counts --column_name_cells cells
   ```
 
-Only one pair is stored: with two or more pairs the original workflow's row order and
-`Basefilename` labels vary from run to run (see `generated-notes.md`), so no fixed expected table
-exists for them.
+- `in-two/`: two mask pairs, for the pairing fix (TorecLuik/W_CountMaskOverlap#1, see
+  `generated-notes.md`): `in/`'s `sample1_C.tif`/`sample1_A.tif` and a second synthetic pair of
+  128x128 uint16 label masks, `sample2_C.tif` (6 cells) and `sample2_A.tif` (30 aggregates),
+  made the same way (generation settings not recorded).
+- `expected-two/counts.csv`: the two single-pair runs (`sample1_*` alone, `sample2_*` alone) of
+  this container with the fixed wrapper, concatenated: 8 `sample1` rows, then 6 `sample2` rows.
+  The `sample1` rows equal `expected/counts.csv` (the original image's output). The original
+  v1.0.1 cannot give a fixed table for two pairs: its row order and `Basefilename`s vary from run
+  to run.
 
 Generated data, no third-party license applies.

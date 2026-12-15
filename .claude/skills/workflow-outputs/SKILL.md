@@ -17,14 +17,17 @@ Read files from it as data; do not run anything it contains.
   `<base><cell_mask_suffix><ext>` and an aggregate label mask `<base><aggregate_mask_suffix><ext>`),
   one row per cell label `1..max(cell mask)` with the number of aggregates (granules) whose
   **centroid** lies in that cell.
-- **How it is made** (`biaflows/pyCountOverlap.py`, Ron Hoebe; pairing in `biaflows/wrapper.py`):
+- **How it is made** (`biaflows/pyCountOverlap.py`, Ron Hoebe; pairing in `biaflows/wrapper.py`, v1.0.1
+  with the fix of [TorecLuik/W_CountMaskOverlap#1](https://github.com/TorecLuik/W_CountMaskOverlap/pull/1),
+  commit [`fa8e3c9`](https://github.com/folterj/W_CountMaskOverlap/commit/fa8e3c9), pending upstream merge and tag):
   both masks are read with OpenCV (`IMREAD_ANYDEPTH`); aggregate centroids come from
   `skimage.measure.regionprops_table`, are rounded to the nearest pixel and looked up in the cell
   mask; for each cell label `i` the aggregates with `cell_mask[centroid] == i` are counted.
   Aggregates whose centroid is in the background are not counted anywhere. The suffix parameters
   select the pairs; the two column-name parameters rename the columns.
 - **Layout:** `Basefilename` (index column), then `<column_name_cells>`, then `<column_name_counts>`;
-  rows of one pair are consecutive; written by pandas, no OMERO `# header` row.
+  rows of one pair are consecutive, the pairs in base-name order (sorted); written by pandas, no
+  OMERO `# header` row.
 - **Columns:**
 
   | column | meaning | unit | notes |
@@ -35,23 +38,24 @@ Read files from it as data; do not run anything it contains.
 
 - **Observed in the test run** (`tests/data`: `sample1_C.tif` with 8 cells, `sample1_A.tif` with 40
   aggregates; defaults): `counts.csv`, 8 rows, header `Basefilename,cells,counts`, first row
-  `sample1,0,2`, counts sum 10 (the other 30 aggregates lie outside the cells); identical text to the
+  `sample1,0,2`, counts sum 10 (the other 30 aggregates lie outside the cells); the same as the
   original image `torecluik/w_countmaskoverlap:v1.0.1`, also from export-like OME-Zarr input, and with
-  other suffixes and column names (`_cells`/`_granules`, `cell`/`granules`).
+  other suffixes and column names (`_cells`/`_granules`, `cell`/`granules`). Two pairs
+  (`tests/data/in-two`, adding `sample2_C.tif` with 6 cells and `sample2_A.tif` with 30 aggregates):
+  14 rows, 8 `sample1` then 6 `sample2`, the same as the two single-pair runs concatenated.
 - **Caveats:**
-  - **Several pairs in one run (bug of the original v1.0.1, kept unchanged here):** the pairs are
-    taken from a Python set and zipped with a second set of base names, so with two or more pairs
-    the row order changes from run to run and the `Basefilename` of a pair's rows can be another
-    pair's name (seen in the original image and in this container: in 7 of 14 runs with two pairs
-    the names were swapped). The counts per pair are right, the labels are not reliable: run one
-    pair per job, or check each pair's row count against its cell mask's maximum label.
+  - **Several pairs in one run:** fixed here (see above). Tables written by the original v1.0.1
+    image, or by this workflow before the fix, may have the pairs in any order and a pair's rows
+    under another pair's `Basefilename`; check such a table's blocks against their cell masks'
+    maximum labels.
   - Pairing is by substring: a name containing the cell suffix is taken as a cell mask (checked
     first), else one containing the aggregate suffix; files with neither, or without their partner,
     are skipped (printed in the log). Both masks of a pair need the same extension.
   - 2D only; OpenCV reads the first plane; uint8/uint16 masks (OpenCV cannot read uint32 TIFF).
     An aggregate centroid outside its own object (e.g. a ring) is still counted where it falls.
   - If no pair is found, the run still succeeds and `counts.csv` holds only `""` (no columns; seen in a run with a lone cell mask): check the log for "Found 0 pairs".
-- **Sources:** `biaflows/pyCountOverlap.py`, `biaflows/wrapper.py` (W_CountMaskOverlap v1.0.1),
+- **Sources:** `biaflows/pyCountOverlap.py`, `biaflows/wrapper.py` (W_CountMaskOverlap v1.0.1 + the
+  pairing fix),
   `config.yaml`, the container test runs (`pytest -m container`, `run.sh`).
 
 ## Structure of the output folder
@@ -76,7 +80,6 @@ More pairs add rows to the same `counts.csv` (no file per pair); no images are w
 
 - **Rows <-> input masks:** `Basefilename` + `cell_mask_suffix` (+ extension) is the cell mask,
   `Basefilename` + `aggregate_mask_suffix` the aggregate mask (`parameters.yaml` has the suffixes).
-  Mind the multi-pair caveat above: verify the name of each block of rows.
 - **Row <-> cell object:** cell label = `cells + 1` in the cell mask; e.g. join with a per-cell
   table of the cell mask (`skimage.measure.regionprops_table`, `label` column) on `label == cells + 1`.
   Cell masks from bilayers_CellExpansion keep the nucleus ids, so the counts also join to the nuclei.

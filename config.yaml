@@ -1,6 +1,7 @@
 # Bilayers spec of this workflow; the Slurm client (BIOMERO) reads it directly from the repository
 # (at a release tag). Drafted with `bilayers-auto from-biaflows` from the BIAFLOWS descriptor.json of
-# W_CountMaskOverlap v1.0.1, which runs unchanged as /app/biaflows/wrapper.py (see wrapper.py).
+# W_CountMaskOverlap v1.0.1, which runs as /app/biaflows/wrapper.py with the mask-pairing fix of
+# https://github.com/TorecLuik/W_CountMaskOverlap/pull/1 (see wrapper.py and generated-notes.md).
 # The tool reads TIFF (OpenCV), so OME-Zarr inputs from the Slurm client are converted to TIFF; it
 # writes one table, counts.csv.
 citations:
@@ -23,7 +24,7 @@ algorithm_folder_name: "CountMaskOverlap"
 
 exec_function:
   name: "generate_cli_command"
-  # the original BIAFLOWS wrapper inside the container; the container entrypoint (wrapper.py)
+  # the BIAFLOWS wrapper inside the container; the container entrypoint (wrapper.py)
   # calls it BIAFLOWS style (--infolder --outfolder --gtfolder --local -nmc --<id> <value>)
   cli_command: "python3.7 /app/biaflows/wrapper.py"
   hidden_args:

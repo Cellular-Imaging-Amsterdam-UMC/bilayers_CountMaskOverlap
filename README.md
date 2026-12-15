@@ -14,19 +14,24 @@ mask (`<name>_A.tif`). For each cell, the workflow counts the aggregates whose c
 and writes all pairs to one table, `counts.csv`. Cell masks can come e.g. from
 [bilayers_CellExpansion](https://github.com/Cellular-Imaging-Amsterdam-UMC/bilayers_CellExpansion).
 
-The container runs the original BIAFLOWS workflow W_CountMaskOverlap v1.0.1 unchanged
-(`biaflows/`, Python 3.7 with its pinned packages), behind the bilayers entrypoint `wrapper.py`,
-which the Slurm client (BIOMERO) calls with the values in `config.yaml`.
+The container runs the BIAFLOWS workflow W_CountMaskOverlap v1.0.1 (`biaflows/`, Python 3.7 with
+its pinned packages), behind the bilayers entrypoint `wrapper.py`, which the Slurm client (BIOMERO)
+calls with the values in `config.yaml`.
 
-> **Known issue of the original v1.0.1 (kept unchanged):** with two or more mask pairs in one run,
-> the rows' order changes between runs and the `Basefilename` of a pair's rows can be another
-> pair's name; the counts themselves are right. Run one pair per job, or check each block of rows
-> against its cell mask. See [generated-notes.md](generated-notes.md).
+> **Carries a fix pending upstream:** `biaflows/wrapper.py` is v1.0.1 with the mask-pairing fix of
+> [TorecLuik/W_CountMaskOverlap#1](https://github.com/TorecLuik/W_CountMaskOverlap/pull/1)
+> (commit [`fa8e3c9`](https://github.com/folterj/W_CountMaskOverlap/commit/fa8e3c9) of
+> [folterj/W_CountMaskOverlap](https://github.com/folterj/W_CountMaskOverlap/tree/fix-pair-names)),
+> not merged or tagged upstream yet. In v1.0.1, with two or more mask pairs in one run, a pair's
+> rows could get another pair's `Basefilename` and the row order changed between runs; with the fix
+> each pair's rows carry its own name, in base-name order. Once upstream merges and tags it, this
+> repository pins that tag. The algorithm (`biaflows/pyCountOverlap.py`) is unchanged.
 
 ## Credit and license
 
 - Algorithm (`biaflows/pyCountOverlap.py`): Ron Hoebe, Amsterdam UMC.
-- BIAFLOWS workflow (`biaflows/wrapper.py`): Torec Luik, https://github.com/TorecLuik/W_CountMaskOverlap.
+- BIAFLOWS workflow (`biaflows/wrapper.py`): Torec Luik, https://github.com/TorecLuik/W_CountMaskOverlap
+  (with the pairing fix above).
 - License: GNU GPL v3 ([LICENSE](LICENSE)), as the source. No DOI exists for the workflow; cite the
   source repository and release (v1.0.1).
 
@@ -92,7 +97,7 @@ column_name_cells: cells
 Docker/Podman, `--env NAME=value` for Apptainer): `ZIP_OUTPUT`, `RO_CRATE`, `RO_CRATE_INPUT`
 (`reference`/`copy`), `CONVERT_INPUTS`, `TOOL_FORMATS`, `OMEZARR_VERSION` (`OUTPUT_FORMAT` has no
 effect: no images are written); see the template's
-[container contract](https://github.com/NL-BioImaging/bilayers-auto-container/blob/v0.2.0/.claude/skills/create-bilayers-container/references/container-contract.md).
+[container contract](https://github.com/NL-BioImaging/bilayers-auto-container/blob/v0.2.1/.claude/skills/create-bilayers-container/references/container-contract.md).
 
 ## Development and release
 
