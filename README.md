@@ -18,11 +18,10 @@ The container runs the BIAFLOWS workflow W_CountMaskOverlap v1.0.1 (`biaflows/`,
 its pinned packages), behind the bilayers entrypoint `wrapper.py`, which the Slurm client (BIOMERO)
 calls with the values in `config.yaml`.
 
-> **Carries a fix pending upstream:** `biaflows/wrapper.py` is v1.0.1 with the mask-pairing fix of
+> **Carries a mask-pairing fix:** `biaflows/wrapper.py` in this repository is v1.0.1 with a fix of
+> how mask pairs are matched, also proposed upstream as
 > [TorecLuik/W_CountMaskOverlap#1](https://github.com/TorecLuik/W_CountMaskOverlap/pull/1)
-> (commit [`fa8e3c9`](https://github.com/folterj/W_CountMaskOverlap/commit/fa8e3c9) of
-> [folterj/W_CountMaskOverlap](https://github.com/folterj/W_CountMaskOverlap/tree/fix-pair-names)),
-> not merged or tagged upstream yet. In v1.0.1, with two or more mask pairs in one run, a pair's
+> (not merged or tagged there yet). In v1.0.1, with two or more mask pairs in one run, a pair's
 > rows could get another pair's `Basefilename` and the row order changed between runs; with the fix
 > each pair's rows carry its own name, in base-name order. Once upstream merges and tags it, this
 > repository pins that tag. The algorithm (`biaflows/pyCountOverlap.py`) is unchanged.

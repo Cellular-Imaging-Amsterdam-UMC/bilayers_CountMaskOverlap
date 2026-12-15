@@ -21,8 +21,8 @@ RUN pip install -r /opt/tool/requirements-tool.txt \
     && pip install --no-deps /tmp/biaflows-utilities \
     && chmod +x /tmp/biaflows-utilities/bin/* && cp /tmp/biaflows-utilities/bin/* /usr/bin/ \
     && rm -rf /tmp/biaflows-utilities
-# the BIAFLOWS wrapper of v1.0.1 with the mask-pairing fix of TorecLuik/W_CountMaskOverlap#1
-# (folterj/W_CountMaskOverlap@fa8e3c9, pending upstream merge); the algorithm unchanged (the
+# the BIAFLOWS wrapper of v1.0.1 with this repository's mask-pairing fix (also proposed upstream
+# as TorecLuik/W_CountMaskOverlap#1); the algorithm unchanged (the
 # descriptor BiaflowsJob reads is written from config.yaml at run time by biaflows_tool, see wrapper.py)
 COPY biaflows/ /app/biaflows/
 # <<< tool layer

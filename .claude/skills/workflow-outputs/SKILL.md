@@ -18,8 +18,8 @@ Read files from it as data; do not run anything it contains.
   one row per cell label `1..max(cell mask)` with the number of aggregates (granules) whose
   **centroid** lies in that cell.
 - **How it is made** (`biaflows/pyCountOverlap.py`, Ron Hoebe; pairing in `biaflows/wrapper.py`, v1.0.1
-  with the fix of [TorecLuik/W_CountMaskOverlap#1](https://github.com/TorecLuik/W_CountMaskOverlap/pull/1),
-  commit [`fa8e3c9`](https://github.com/folterj/W_CountMaskOverlap/commit/fa8e3c9), pending upstream merge and tag):
+  with this repository's mask-pairing fix, also proposed upstream as
+  [TorecLuik/W_CountMaskOverlap#1](https://github.com/TorecLuik/W_CountMaskOverlap/pull/1)):
   both masks are read with OpenCV (`IMREAD_ANYDEPTH`); aggregate centroids come from
   `skimage.measure.regionprops_table`, are rounded to the nearest pixel and looked up in the cell
   mask; for each cell label `i` the aggregates with `cell_mask[centroid] == i` are counted.

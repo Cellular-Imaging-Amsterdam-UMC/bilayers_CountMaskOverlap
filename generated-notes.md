@@ -9,15 +9,14 @@ tag **v0.2.1** (created with v0.2.0, moved to v0.2.1: see below), from the BIAFL
 
 Not reviewed by a person yet.
 
-## Mask-pairing fix (pending upstream) and template v0.2.1
+## Mask-pairing fix and template v0.2.1
 
-**Carries a fix pending upstream:** `biaflows/wrapper.py` is v1.0.1 with the fix of
-[TorecLuik/W_CountMaskOverlap#1](https://github.com/TorecLuik/W_CountMaskOverlap/pull/1), i.e.
-`wrapper.py` of commit [`fa8e3c9`](https://github.com/folterj/W_CountMaskOverlap/commit/fa8e3c9)
-(fork [folterj/W_CountMaskOverlap](https://github.com/folterj/W_CountMaskOverlap), branch
-`fix-pair-names`; checked identical apart from line endings). The pull request is not merged or
-tagged upstream yet; once it is, pin that tag (and its image's `pip freeze`, if it changes) and
-drop this note.
+**Carries a mask-pairing fix:** `biaflows/wrapper.py` in this repository is v1.0.1 with a fix of
+how mask pairs are matched; this repository is where the fixed wrapper lives and is built from
+(`COPY biaflows/`). The same change is proposed upstream as
+[TorecLuik/W_CountMaskOverlap#1](https://github.com/TorecLuik/W_CountMaskOverlap/pull/1), not merged
+or tagged there yet; once it is, this repository may pin that tag instead (and its image's
+`pip freeze`, if it changes) and drop this note.
 
 | Change | What it does |
 |---|---|
