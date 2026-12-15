@@ -1,0 +1,120 @@
+# Bilayers spec of this workflow; the Slurm client (BIOMERO) reads it directly from the repository
+# (at a release tag). Drafted with `bilayers-auto from-biaflows` from the BIAFLOWS descriptor.json of
+# W_CountMaskOverlap v1.0.1, which runs unchanged as /app/biaflows/wrapper.py (see wrapper.py).
+# The tool reads TIFF (OpenCV), so OME-Zarr inputs from the Slurm client are converted to TIFF; it
+# writes one table, counts.csv.
+citations:
+  - name: "CountMaskOverlap (W_CountMaskOverlap v1.0.1)"
+    # no DOI exists for this workflow: the pinned source release
+    doi: "https://github.com/TorecLuik/W_CountMaskOverlap/tree/v1.0.1"
+    license: "GPL-3.0"
+    description: "Counts granules/aggregates per cell: for each pair of a cell label mask and an
+      aggregate label mask (found by file name suffix), the number of aggregates whose centroid lies
+      in each cell, written to one table. Algorithm by Ron Hoebe (Amsterdam UMC), BIAFLOWS workflow
+      by Torec Luik."
+
+docker_image:
+  org: cellularimagingcf
+  name: bilayers_countmaskoverlap
+  tag: "v1.0.0"
+  platform: "linux/amd64"
+
+algorithm_folder_name: "CountMaskOverlap"
+
+exec_function:
+  name: "generate_cli_command"
+  # the original BIAFLOWS wrapper inside the container; the container entrypoint (wrapper.py)
+  # calls it BIAFLOWS style (--infolder --outfolder --gtfolder --local -nmc --<id> <value>)
+  cli_command: "python3.7 /app/biaflows/wrapper.py"
+  hidden_args:
+
+inputs:
+  - name: infolder
+    type: image
+    label: "Cell and aggregate label masks"
+    description: "Folder of 2D label masks in pairs with the same name apart from a suffix before the
+      file extension: a cell mask (e.g. <name>_C.tif) and an aggregate mask (e.g. <name>_A.tif).
+      Images without a complete pair are skipped."
+    cli_tag: "--infolder"
+    cli_order: 1
+    default: "directory"
+    optional: false
+    format:
+      - tiff
+    folder_name: "/data/in"
+    file_count: multiple
+    unique_string:
+      - "*"
+    section_id: "inputs"
+    mode: "beginner"
+    subtype:
+      - label
+    depth: false
+    timepoints: false
+    tiled: false
+    pyramidal: false
+
+outputs:
+  - name: outfolder
+    type: measurement
+    label: "Aggregate counts per cell"
+    description: "counts.csv: one row per cell label of each mask pair (Basefilename, cell index,
+      number of aggregates whose centroid lies in that cell)"
+    cli_tag: "--outfolder"
+    cli_order: 2
+    default: "directory"
+    optional: false
+    format:
+      - csv
+    folder_name: "/data/out"
+    file_count: single
+    unique_string:
+      - "counts.csv"
+    section_id: "outputs"
+    mode: "beginner"
+
+parameters:
+  # names are the BIAFLOWS parameter ids the original wrapper reads
+  - name: cell_mask_suffix
+    type: textbox
+    label: "Cell mask suffix"
+    description: "Suffix of the cell mask file names, before the file extension (e.g. _C for img1_C.tif)"
+    default: "_C"
+    cli_tag: "--cell_mask_suffix"
+    cli_order: 10
+    optional: false
+    section_id: "parameters"
+    mode: "beginner"
+  - name: aggregate_mask_suffix
+    type: textbox
+    label: "Aggregate mask suffix"
+    description: "Suffix of the aggregate (granule) mask file names, before the file extension (e.g. _A
+      for img1_A.tif)"
+    default: "_A"
+    cli_tag: "--aggregate_mask_suffix"
+    cli_order: 11
+    optional: false
+    section_id: "parameters"
+    mode: "beginner"
+  - name: column_name_counts
+    type: textbox
+    label: "Counts column name"
+    description: "Name of the table column with the number of aggregates per cell"
+    default: "counts"
+    cli_tag: "--column_name_counts"
+    cli_order: 12
+    optional: false
+    section_id: "parameters"
+    mode: "advanced"
+  - name: column_name_cells
+    type: textbox
+    label: "Cells column name"
+    description: "Name of the table column with the cell index (cell label - 1)"
+    default: "cells"
+    cli_tag: "--column_name_cells"
+    cli_order: 13
+    optional: false
+    section_id: "parameters"
+    mode: "advanced"
+
+display_only:
