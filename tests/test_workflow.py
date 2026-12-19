@@ -17,7 +17,7 @@ from bilayers_auto.contract import add_omero_metadata, slurm_argv
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config.yaml"
 DATA = Path(__file__).resolve().parent / "data"
-TEMPLATE_TAG = "v0.2.1"
+TEMPLATE_TAG = "v0.3.0"
 DEFAULTS = {"cell_mask_suffix": "_C", "aggregate_mask_suffix": "_A", "column_name_counts": "counts",
             "column_name_cells": "cells"}
 
